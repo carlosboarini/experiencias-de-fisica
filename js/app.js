@@ -7,16 +7,28 @@
     return;
   }
 
+  const Motion3D = window.Motion3D || {
+    isReducedMotion: () => false,
+    initHeroCanvas: () => ({ setActive() {}, redraw() {} }),
+    attachTilt: () => {},
+    observeReveals: () => {},
+    updateNavIndicator: () => {},
+    animateCounters: () => {},
+  };
+
   const CATEGORIES = catalog.categories;
   const EXPERIMENTS = catalog.experiments;
   const CATEGORY_BY_ID = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
   const EXPERIMENT_BY_CODE = Object.fromEntries(EXPERIMENTS.map((e) => [e.code, e]));
   const EXPERIMENT_BY_SLUG = Object.fromEntries(EXPERIMENTS.map((e) => [e.slug, e]));
 
+  const SCREEN_ORDER = { home: 0, catalog: 1, safety: 2, about: 3 };
   const STORAGE_THEME = "ef_theme";
+  const STORAGE_MOTION = "ef_motion";
   const STORAGE_CHECKS = "ef_material_checks_v1";
 
   const state = {
+    screen: "home",
     area: "all",
     subtopic: "all",
     query: "",
@@ -27,9 +39,22 @@
     lastFocusedEl: null,
   };
 
-  // Elementos DOM
   const els = {
+    headerNavList: document.getElementById("header-nav-list"),
+    screens: {
+      home: document.getElementById("screen-home"),
+      catalog: document.getElementById("screen-catalog"),
+      safety: document.getElementById("screen-safety"),
+      about: document.getElementById("screen-about"),
+    },
+    heroCanvas: document.getElementById("hero-physics-canvas"),
+    heroEmblem3d: document.getElementById("hero-emblem-3d"),
     areasGrid: document.getElementById("areas-grid"),
+    catalogBanner: document.getElementById("catalog-banner"),
+    catalogBannerImg: document.getElementById("catalog-banner-img"),
+    catalogBannerBadge: document.getElementById("catalog-banner-badge"),
+    catalogBannerTitle: document.getElementById("catalog-banner-title"),
+    catalogBannerDesc: document.getElementById("catalog-banner-desc"),
     areaTabs: document.getElementById("area-tabs"),
     subtopicRow: document.getElementById("subtopic-row"),
     subtopicChips: document.getElementById("subtopic-chips"),
@@ -44,7 +69,10 @@
     sortSelect: document.getElementById("sort-select"),
     resetFiltersBtn: document.getElementById("reset-filters-btn"),
     emptyResetBtn: document.getElementById("empty-reset-btn"),
+    safetyToSafeCatalogBtn: document.getElementById("safety-to-safe-catalog-btn"),
     headerSearchBtn: document.getElementById("header-search-btn"),
+    motionToggleBtn: document.getElementById("motion-toggle-btn"),
+    motionPillTag: document.getElementById("motion-pill-tag"),
     themeToggleBtn: document.getElementById("theme-toggle-btn"),
     themeIcon: document.getElementById("theme-icon"),
     mobileMenuOpen: document.getElementById("mobile-menu-open"),
@@ -87,6 +115,11 @@
     toast: document.getElementById("toast"),
   };
 
+  let heroCanvasCtrl = null;
+  let screenTransitionTimer = null;
+  let bannerSwapTimer = null;
+  let gridCascadeTimer = null;
+
   function fold(str) {
     return (str || "")
       .toLowerCase()
@@ -103,7 +136,6 @@
       .replace(/'/g, "&#39;");
   }
 
-  // Pré-indexa campo de busca normalizado por experimento
   EXPERIMENTS.forEach((exp, idx) => {
     exp._order = idx;
     const cat = CATEGORY_BY_ID[exp.categoryId];
@@ -132,8 +164,8 @@
       isDark ? "Mudar para tema claro" : "Mudar para tema escuro"
     );
     els.themeIcon.innerHTML = isDark
-      ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>`
-      : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>`;
+      ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>`
+      : `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>`;
   }
 
   function initTheme() {
@@ -142,6 +174,40 @@
       saved = localStorage.getItem(STORAGE_THEME);
     } catch (_) {}
     applyTheme(saved === "dark" ? "dark" : "light");
+  }
+
+  // ---------- Preferência de Efeitos 3D ----------
+  function applyMotionMode(mode) {
+    const is3d = mode !== "reduced";
+    document.documentElement.setAttribute("data-motion", is3d ? "3d" : "reduced");
+    els.motionToggleBtn.classList.toggle("is-3d-on", is3d);
+    els.motionToggleBtn.setAttribute("aria-pressed", String(is3d));
+    els.motionToggleBtn.setAttribute(
+      "title",
+      is3d
+        ? "Efeitos 3D ativados (clique para reduzir movimento)"
+        : "Movimento reduzido ativado (clique para reativar 3D)"
+    );
+    if (els.motionPillTag) {
+      els.motionPillTag.textContent = is3d ? "3D" : "2D";
+    }
+    if (heroCanvasCtrl) {
+      heroCanvasCtrl.redraw();
+    }
+  }
+
+  function initMotionMode() {
+    let saved = null;
+    try {
+      saved = localStorage.getItem(STORAGE_MOTION);
+    } catch (_) {}
+    if (saved === "reduced") {
+      applyMotionMode("reduced");
+    } else if (!saved && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      applyMotionMode("reduced");
+    } else {
+      applyMotionMode("3d");
+    }
   }
 
   // ---------- Checklist persistido ----------
@@ -170,13 +236,156 @@
     }, 2400);
   }
 
-  // ---------- Renderização das 6 Áreas ----------
+  // ---------- Navegação Ativa no Cabeçalho ----------
+  function updateHeaderActiveNav() {
+    let activeEl = null;
+    document.querySelectorAll("#header-nav-list .nav-link").forEach((el) => {
+      const scr = el.getAttribute("data-screen-nav");
+      const area = el.getAttribute("data-area-nav");
+      let active = false;
+      if (state.screen === "catalog") {
+        active = Boolean(area && area === state.area);
+      } else if (scr) {
+        active = scr === state.screen;
+      }
+      el.classList.toggle("is-active", active);
+      if (active) activeEl = el;
+    });
+    Motion3D.updateNavIndicator(els.headerNavList, activeEl);
+  }
+
+  // ---------- Navegação 3D entre Telas ----------
+  function clearTransitionClasses(el) {
+    el.classList.remove(
+      "is-leaving",
+      "screen-enter-forward",
+      "screen-leave-forward",
+      "screen-enter-back",
+      "screen-leave-back"
+    );
+  }
+
+  function navigateToScreen(targetScreen, options = {}) {
+    if (!els.screens[targetScreen]) targetScreen = "home";
+    const { updateHash = true, instant = false, direction: explicitDir = null } = options;
+
+    if (state.screen === targetScreen) {
+      updateHeaderActiveNav();
+      if (updateHash) syncHashForState();
+      return;
+    }
+
+    const prevScreen = state.screen;
+    const prevEl = els.screens[prevScreen];
+    const nextEl = els.screens[targetScreen];
+
+    const dir =
+      explicitDir ||
+      ((SCREEN_ORDER[targetScreen] ?? 0) >= (SCREEN_ORDER[prevScreen] ?? 0)
+        ? "forward"
+        : "back");
+
+    // Limpa eventual transição anterior em andamento
+    clearTimeout(screenTransitionTimer);
+    Object.values(els.screens).forEach((scrEl) => {
+      clearTransitionClasses(scrEl);
+      if (scrEl !== nextEl && scrEl !== prevEl) {
+        scrEl.hidden = true;
+        scrEl.classList.remove("is-active");
+      }
+    });
+
+    state.screen = targetScreen;
+    updateHeaderActiveNav();
+
+    if (heroCanvasCtrl) {
+      heroCanvasCtrl.setActive(targetScreen === "home");
+    }
+
+    const useAnimation = !instant && !Motion3D.isReducedMotion();
+
+    if (!useAnimation || !prevEl) {
+      if (prevEl) {
+        prevEl.hidden = true;
+        prevEl.classList.remove("is-active");
+      }
+      nextEl.hidden = false;
+      nextEl.classList.add("is-active");
+      window.scrollTo({ top: 0, behavior: "instant" });
+      Motion3D.observeReveals(nextEl);
+    } else {
+      window.scrollTo({ top: 0, behavior: "instant" });
+
+      prevEl.hidden = false;
+      prevEl.classList.remove("is-active");
+      prevEl.classList.add("is-leaving", `screen-leave-${dir}`);
+
+      nextEl.hidden = false;
+      nextEl.classList.add("is-active", `screen-enter-${dir}`);
+      Motion3D.observeReveals(nextEl);
+
+      screenTransitionTimer = setTimeout(() => {
+        clearTransitionClasses(prevEl);
+        prevEl.hidden = true;
+        clearTransitionClasses(nextEl);
+      }, 450);
+    }
+
+    if (updateHash && !state.activeExp) {
+      syncHashForState();
+    }
+  }
+
+  function syncHashForState() {
+    let targetHash = "#inicio";
+    if (state.screen === "catalog") {
+      targetHash = state.area === "all" ? "#catalogo" : `#area/${state.area}`;
+    } else if (state.screen === "safety") {
+      targetHash = "#seguranca";
+    } else if (state.screen === "about") {
+      targetHash = "#sobre";
+    }
+    if (window.location.hash !== targetHash) {
+      history.replaceState(null, "", targetHash);
+    }
+  }
+
+  // ---------- Banner Dinâmico da Tela de Catálogo ----------
+  function renderCatalogBanner(animate = false) {
+    const cat = state.area === "all" ? null : CATEGORY_BY_ID[state.area];
+
+    if (animate && !Motion3D.isReducedMotion()) {
+      clearTimeout(bannerSwapTimer);
+      els.catalogBanner.classList.remove("is-swapping");
+      void els.catalogBanner.offsetWidth;
+      els.catalogBanner.classList.add("is-swapping");
+      bannerSwapTimer = setTimeout(() => {
+        els.catalogBanner.classList.remove("is-swapping");
+      }, 400);
+    }
+
+    if (cat) {
+      els.catalogBannerImg.src = cat.image;
+      els.catalogBannerBadge.textContent = `Módulo • ${cat.count} experimentos`;
+      els.catalogBannerTitle.textContent = cat.name;
+      els.catalogBannerDesc.textContent = cat.intro;
+    } else {
+      els.catalogBannerImg.src = "assets/images/hero-physics.webp";
+      els.catalogBannerBadge.textContent = "Acervo Completo • 86 Roteiros";
+      els.catalogBannerTitle.textContent = "Catálogo de Experimentos";
+      els.catalogBannerDesc.textContent =
+        "Explore todas as áreas da Física, filtre por subtema ou busque diretamente por qualquer material do cotidiano.";
+    }
+  }
+
+  // ---------- Renderização das 6 Áreas na Home ----------
   function renderAreas() {
     els.areasGrid.innerHTML = CATEGORIES.map(
-      (cat) => `
+      (cat, idx) => `
         <button
           type="button"
-          class="area-card"
+          class="area-card tilt-card reveal-3d"
+          style="--stagger-i:${idx}"
           data-area-card="${escapeHtml(cat.id)}"
           aria-label="Ver ${cat.count} experimentos de ${escapeHtml(cat.name)}"
         >
@@ -194,7 +403,7 @@
             <h3 class="area-card-title">${escapeHtml(cat.name)}</h3>
             <p class="area-card-desc">${escapeHtml(cat.shortDescription)}</p>
             <span class="area-card-cta">
-              Explorar experimentos
+              Explorar módulo
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M5 12h14"></path>
                 <path d="m12 5 7 7-7 7"></path>
@@ -294,7 +503,18 @@
     return list;
   }
 
-  function renderCatalog() {
+  function triggerGridCascade() {
+    if (Motion3D.isReducedMotion()) return;
+    clearTimeout(gridCascadeTimer);
+    els.experimentsGrid.classList.remove("grid-3d-swap");
+    void els.experimentsGrid.offsetWidth;
+    els.experimentsGrid.classList.add("grid-3d-swap");
+    gridCascadeTimer = setTimeout(() => {
+      els.experimentsGrid.classList.remove("grid-3d-swap");
+    }, 650);
+  }
+
+  function renderCatalog(options = { cascade: false }) {
     const list = getFilteredExperiments();
     const hasActiveFilter =
       state.area !== "all" ||
@@ -315,11 +535,7 @@
         ? `1 experimento exibido em ${areaLabel}`
         : `${list.length} experimentos exibidos em ${areaLabel}`;
 
-    // Destaca link ativo no cabeçalho
-    document.querySelectorAll("[data-area-nav]").forEach((el) => {
-      const target = el.getAttribute("data-area-nav");
-      el.classList.toggle("is-active", state.area !== "all" && target === state.area);
-    });
+    updateHeaderActiveNav();
 
     if (list.length === 0) {
       els.experimentsGrid.innerHTML = "";
@@ -329,7 +545,7 @@
 
     els.emptyState.hidden = true;
     els.experimentsGrid.innerHTML = list
-      .map((exp) => {
+      .map((exp, idx) => {
         const cat = CATEGORY_BY_ID[exp.categoryId];
         const previewMats = exp.materials.slice(0, 3);
         const extraMats = exp.materials.length - previewMats.length;
@@ -348,7 +564,8 @@
         return `
           <button
             type="button"
-            class="exp-card"
+            class="exp-card tilt-card"
+            style="--stagger-i:${idx}"
             data-exp-code="${escapeHtml(exp.code)}"
             aria-label="Abrir roteiro de ${escapeHtml(exp.title)} (${escapeHtml(exp.code)})"
           >
@@ -383,29 +600,36 @@
         `;
       })
       .join("");
+
+    if (options.cascade) {
+      triggerGridCascade();
+    }
   }
 
-  // ---------- Atualização de filtros ----------
-  function setArea(areaId, options = { scroll: false, updateHash: true }) {
+  // ---------- Atualização de Área ----------
+  function setArea(
+    areaId,
+    options = { navigate: false, updateHash: true, instant: false }
+  ) {
     if (areaId !== "all" && !CATEGORY_BY_ID[areaId]) {
       areaId = "all";
     }
+    const changed = state.area !== areaId;
     state.area = areaId;
     state.subtopic = "all";
+
     renderAreaTabs();
     renderSubtopics();
-    renderCatalog();
+    renderCatalogBanner(state.screen === "catalog" && changed);
+    renderCatalog({ cascade: true });
 
-    if (options.updateHash && !state.activeExp) {
-      if (areaId === "all") {
-        history.replaceState(null, "", "#catalogo");
-      } else {
-        history.replaceState(null, "", `#area/${areaId}`);
-      }
-    }
-
-    if (options.scroll) {
-      document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
+    if (options.navigate && state.screen !== "catalog") {
+      navigateToScreen("catalog", {
+        updateHash: options.updateHash,
+        instant: options.instant,
+      });
+    } else if (options.updateHash && !state.activeExp) {
+      syncHashForState();
     }
   }
 
@@ -421,9 +645,10 @@
     els.sortSelect.value = "course";
     renderAreaTabs();
     renderSubtopics();
-    renderCatalog();
+    renderCatalogBanner(state.screen === "catalog");
+    renderCatalog({ cascade: true });
     if (!state.activeExp) {
-      history.replaceState(null, "", "#catalogo");
+      syncHashForState();
     }
   }
 
@@ -439,6 +664,11 @@
     els.tabBtnPdf.classList.toggle("is-active", !isGuide);
     els.tabBtnPdf.setAttribute("aria-selected", String(!isGuide));
     els.tabPanelPdf.hidden = isGuide;
+
+    const activePanel = isGuide ? els.tabPanelGuide : els.tabPanelPdf;
+    activePanel.classList.remove("panel-enter");
+    void activePanel.offsetWidth;
+    activePanel.classList.add("panel-enter");
 
     if (!isGuide && state.activeExp) {
       const wantedSrc = state.activeExp.drivePreviewUrl;
@@ -501,7 +731,6 @@
     els.modalSubtopic.textContent = exp.subtopic;
     els.modalTitle.textContent = exp.title;
 
-    // Banner de segurança contextual
     const safetyNotes = [];
     if (exp.safetyFlags.includes("heat")) {
       safetyNotes.push("Envolve chama, vela ou água quente: realize sob supervisão adulta.");
@@ -522,9 +751,7 @@
     els.modalObjective.textContent = exp.objective;
     renderModalMaterials(exp);
 
-    els.modalIdea.innerHTML = exp.idea
-      .map((p) => `<p>${escapeHtml(p)}</p>`)
-      .join("");
+    els.modalIdea.innerHTML = exp.idea.map((p) => `<p>${escapeHtml(p)}</p>`).join("");
 
     if (exp.steps.length > 0) {
       els.modalSteps.innerHTML = exp.steps.map(renderStepHtml).join("");
@@ -572,11 +799,8 @@
     }
 
     els.modalContextAccordion.open = false;
-    els.modalContext.innerHTML = exp.context
-      .map((p) => `<p>${escapeHtml(p)}</p>`)
-      .join("");
+    els.modalContext.innerHTML = exp.context.map((p) => `<p>${escapeHtml(p)}</p>`).join("");
 
-    // Links do PDF / Drive
     els.modalDriveLink.href = exp.driveViewUrl;
     els.modalDownloadLink.href = exp.driveDownloadUrl;
     els.pdfInlineFallback.href = exp.driveViewUrl;
@@ -585,6 +809,7 @@
 
     switchModalTab("guide");
     els.modalBackdrop.hidden = false;
+    els.modalBackdrop.classList.add("is-open");
     document.body.style.overflow = "hidden";
     els.modal.scrollTop = 0;
     els.modalCloseBtn.focus();
@@ -597,14 +822,14 @@
   function closeExperimentModal(options = { updateHash: true }) {
     if (!state.activeExp) return;
     state.activeExp = null;
+    els.modalBackdrop.classList.remove("is-open");
     els.modalBackdrop.hidden = true;
     document.body.style.overflow = "";
     els.pdfIframe.removeAttribute("src");
     els.pdfIframe.removeAttribute("data-loaded-src");
 
     if (options.updateHash) {
-      const targetHash = state.area === "all" ? "#catalogo" : `#area/${state.area}`;
-      history.replaceState(null, "", targetHash);
+      syncHashForState();
     }
 
     if (state.lastFocusedEl && typeof state.lastFocusedEl.focus === "function") {
@@ -629,17 +854,19 @@
   }
 
   // ---------- Deep-linking por Hash ----------
-  function syncFromHash() {
+  function syncFromHash(isInitial = false) {
     const hash = window.location.hash || "";
+
     if (hash.startsWith("#experimento/")) {
       const key = hash.slice("#experimento/".length);
       const exp =
-        EXPERIMENT_BY_SLUG[key] ||
-        EXPERIMENT_BY_CODE[key.toUpperCase()];
+        EXPERIMENT_BY_SLUG[key] || EXPERIMENT_BY_CODE[key.toUpperCase()];
       if (exp) {
-        if (state.area !== exp.categoryId) {
-          setArea(exp.categoryId, { scroll: false, updateHash: false });
-        }
+        setArea(exp.categoryId, {
+          navigate: true,
+          updateHash: false,
+          instant: isInitial,
+        });
         openExperimentModal(exp, { updateHash: false });
         return;
       }
@@ -651,9 +878,23 @@
 
     if (hash.startsWith("#area/")) {
       const areaId = hash.slice("#area/".length);
-      if (CATEGORY_BY_ID[areaId]) {
-        setArea(areaId, { scroll: true, updateHash: false });
+      setArea(areaId, {
+        navigate: true,
+        updateHash: false,
+        instant: isInitial,
+      });
+    } else if (hash === "#catalogo") {
+      if (state.area !== "all") {
+        setArea("all", { navigate: true, updateHash: false, instant: isInitial });
+      } else {
+        navigateToScreen("catalog", { updateHash: false, instant: isInitial });
       }
+    } else if (hash === "#seguranca") {
+      navigateToScreen("safety", { updateHash: false, instant: isInitial });
+    } else if (hash === "#sobre") {
+      navigateToScreen("about", { updateHash: false, instant: isInitial });
+    } else {
+      navigateToScreen("home", { updateHash: false, instant: isInitial });
     }
   }
 
@@ -669,19 +910,39 @@
       } catch (_) {}
     });
 
-    // Busca no cabeçalho (atalho e clique)
-    els.headerSearchBtn.addEventListener("click", () => {
-      document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
-      setTimeout(() => els.catalogSearchInput.focus(), 250);
+    // Alternância de efeitos 3D / Movimento reduzido
+    els.motionToggleBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-motion");
+      const next = current === "reduced" ? "3d" : "reduced";
+      applyMotionMode(next);
+      try {
+        localStorage.setItem(STORAGE_MOTION, next);
+      } catch (_) {}
+      showToast(
+        next === "3d"
+          ? "Efeitos e transições 3D ativados."
+          : "Modo de movimento reduzido ativado."
+      );
     });
+
+    // Busca no cabeçalho e atalho "/"
+    function focusCatalogSearch() {
+      if (state.screen !== "catalog") {
+        navigateToScreen("catalog");
+        setTimeout(() => els.catalogSearchInput.focus(), 460);
+      } else {
+        els.catalogSearchInput.focus();
+      }
+    }
+
+    els.headerSearchBtn.addEventListener("click", focusCatalogSearch);
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
         const tag = (document.activeElement?.tagName || "").toLowerCase();
         if (tag !== "input" && tag !== "textarea" && tag !== "select" && !state.activeExp) {
           e.preventDefault();
-          document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
-          setTimeout(() => els.catalogSearchInput.focus(), 180);
+          focusCatalogSearch();
         }
       } else if (e.key === "Escape") {
         if (state.activeExp) {
@@ -692,13 +953,13 @@
       }
     });
 
-    // Busca do Hero
+    // Busca do Hero -> transiciona em 3D para o Catálogo já filtrado
     els.heroSearchForm.addEventListener("submit", (e) => {
       e.preventDefault();
       state.query = els.heroSearchInput.value;
       els.catalogSearchInput.value = state.query;
-      renderCatalog();
-      document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
+      renderCatalog({ cascade: true });
+      navigateToScreen("catalog");
     });
 
     // Chips de sugestão no Hero
@@ -712,16 +973,30 @@
         els.catalogSearchInput.value = term;
         renderAreaTabs();
         renderSubtopics();
-        renderCatalog();
-        document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
+        renderCatalogBanner(false);
+        renderCatalog({ cascade: true });
+        navigateToScreen("catalog");
       });
     });
 
-    // Navegação por área (cards da home, menu desktop, drawer, rodapé)
+    // Navegação por telas diretas (Início, Segurança, Sobre)
+    document.querySelectorAll("[data-screen-nav]").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        const target = link.getAttribute("data-screen-nav");
+        closeMobileDrawer();
+        navigateToScreen(target);
+      });
+    });
+
+    // Navegação por áreas (cards da home, menu desktop, drawer, rodapé, botão do hero/sobre)
     els.areasGrid.addEventListener("click", (e) => {
       const card = e.target.closest("[data-area-card]");
       if (!card) return;
-      setArea(card.getAttribute("data-area-card"), { scroll: true, updateHash: true });
+      setArea(card.getAttribute("data-area-card"), {
+        navigate: true,
+        updateHash: true,
+      });
     });
 
     document.querySelectorAll("[data-area-nav]").forEach((link) => {
@@ -729,15 +1004,34 @@
         e.preventDefault();
         const targetArea = link.getAttribute("data-area-nav");
         closeMobileDrawer();
-        setArea(targetArea, { scroll: true, updateHash: true });
+        setArea(targetArea, { navigate: true, updateHash: true });
       });
+    });
+
+    // CTA da tela Segurança -> Catálogo sem fogo/calor
+    els.safetyToSafeCatalogBtn.addEventListener("click", () => {
+      state.area = "all";
+      state.subtopic = "all";
+      state.query = "";
+      state.noHeat = true;
+      els.catalogSearchInput.value = "";
+      els.heroSearchInput.value = "";
+      els.safeHeatToggle.checked = true;
+      renderAreaTabs();
+      renderSubtopics();
+      renderCatalogBanner(false);
+      renderCatalog({ cascade: true });
+      navigateToScreen("catalog", { direction: "back" });
     });
 
     // Abas e subtemas no catálogo
     els.areaTabs.addEventListener("click", (e) => {
       const tab = e.target.closest("[data-area-tab]");
       if (!tab) return;
-      setArea(tab.getAttribute("data-area-tab"), { scroll: false, updateHash: true });
+      setArea(tab.getAttribute("data-area-tab"), {
+        navigate: false,
+        updateHash: true,
+      });
     });
 
     els.subtopicChips.addEventListener("click", (e) => {
@@ -745,32 +1039,32 @@
       if (!chip) return;
       state.subtopic = chip.getAttribute("data-subtopic");
       renderSubtopics();
-      renderCatalog();
+      renderCatalog({ cascade: true });
     });
 
     // Busca em tempo real no catálogo
     els.catalogSearchInput.addEventListener("input", () => {
       state.query = els.catalogSearchInput.value;
       els.heroSearchInput.value = state.query;
-      renderCatalog();
+      renderCatalog({ cascade: false });
     });
 
     els.clearSearchBtn.addEventListener("click", () => {
       state.query = "";
       els.catalogSearchInput.value = "";
       els.heroSearchInput.value = "";
-      renderCatalog();
+      renderCatalog({ cascade: true });
       els.catalogSearchInput.focus();
     });
 
     els.safeHeatToggle.addEventListener("change", () => {
       state.noHeat = els.safeHeatToggle.checked;
-      renderCatalog();
+      renderCatalog({ cascade: true });
     });
 
     els.sortSelect.addEventListener("change", () => {
       state.sort = els.sortSelect.value;
-      renderCatalog();
+      renderCatalog({ cascade: true });
     });
 
     els.resetFiltersBtn.addEventListener("click", resetAllFilters);
@@ -848,19 +1142,31 @@
     els.mobileMenuOpen.addEventListener("click", openMobileDrawer);
     els.mobileMenuClose.addEventListener("click", closeMobileDrawer);
     els.mobileDrawerBackdrop.addEventListener("click", closeMobileDrawer);
-    els.mobileDrawer.querySelectorAll('a[href^="#seguranca"], a[href^="#sobre"]').forEach((a) => {
-      a.addEventListener("click", closeMobileDrawer);
-    });
 
-    window.addEventListener("hashchange", syncFromHash);
+    window.addEventListener("hashchange", () => syncFromHash(false));
+    window.addEventListener("resize", updateHeaderActiveNav);
   }
 
   // Inicialização
   initTheme();
+  initMotionMode();
   renderAreas();
   renderAreaTabs();
   renderSubtopics();
-  renderCatalog();
+  renderCatalogBanner(false);
+  renderCatalog({ cascade: false });
   bindEvents();
-  syncFromHash();
+
+  // Liga o motor 3D (Canvas orbital + Tilt nos cards + Revelação 3D + Contadores)
+  heroCanvasCtrl = Motion3D.initHeroCanvas(els.heroCanvas);
+  Motion3D.attachTilt(els.heroEmblem3d, { selector: "#hero-emblem-3d", maxDeg: 11 });
+  Motion3D.attachTilt(els.areasGrid, { selector: ".area-card", maxDeg: 7 });
+  Motion3D.attachTilt(els.experimentsGrid, { selector: ".exp-card", maxDeg: 5 });
+  Motion3D.attachTilt(els.screens.safety, { selector: ".safety-card", maxDeg: 7 });
+  Motion3D.attachTilt(els.screens.about, { selector: ".about-brand-card", maxDeg: 8 });
+  Motion3D.observeReveals(document);
+  Motion3D.animateCounters(els.screens.home);
+
+  syncFromHash(true);
+  updateHeaderActiveNav();
 })();
