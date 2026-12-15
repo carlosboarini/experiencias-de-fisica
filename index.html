@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Experiências de Física — Professor Mateus</title>
+  <meta
+    name="description"
+    content="Explore 86 experimentos práticos de Física com materiais do cotidiano divididos em Mecânica, Óptica, Eletricidade, Magnetismo, Eletromagnetismo e Termodinâmica."
+  />
+  <meta name="author" content="Professor Mateus" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Experiências de Física — Professor Mateus" />
+  <meta
+    property="og:description"
+    content="86 roteiros completos de Física experimental com lista de materiais, passo a passo, explicação física e PDF original."
+  />
+  <meta property="og:image" content="assets/images/hero-physics.webp" />
+  <link rel="icon" type="image/png" href="assets/images/favicon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#catalogo">Pular para os experimentos</a>
+
+  <!-- Cabeçalho fixo superior -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#topo" aria-label="Experiências de Física — Página inicial">
+        <img
+          src="assets/images/logo-emblem.png"
+          alt="Brasão Experiências de Física"
+          class="brand-logo"
+          width="40"
+          height="40"
+        />
+        <div class="brand-text">
+          <span class="brand-title">Experiências de Física</span>
+          <span class="brand-subtitle">Professor Mateus</span>
+        </div>
+      </a>
+
+      <nav class="primary-nav" aria-label="Navegação principal">
+        <ul class="nav-list" id="header-area-links">
+          <li><a href="#catalogo" class="nav-link" data-area-nav="mecanica">Mecânica</a></li>
+          <li><a href="#catalogo" class="nav-link" data-area-nav="optica">Óptica</a></li>
+          <li><a href="#catalogo" class="nav-link" data-area-nav="eletricidade">Eletricidade</a></li>
+          <li><a href="#catalogo" class="nav-link" data-area-nav="magnetismo">Magnetismo</a></li>
+          <li><a href="#catalogo" class="nav-link" data-area-nav="eletromagnetismo">Eletromagnetismo</a></li>
+          <li><a href="#catalogo" class="nav-link" data-area-nav="termodinamica">Termodinâmica</a></li>
+          <li><a href="#seguranca" class="nav-link">Segurança</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="icon-btn"
+          id="header-search-btn"
+          aria-label="Buscar experimento (atalho /)"
+          title="Buscar experimento (tecla /)"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <span class="btn-label-desktop">Buscar</span>
+          <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="theme-toggle-btn"
+          aria-label="Alternar tema claro e escuro"
+          aria-pressed="false"
+          title="Alternar tema claro/escuro"
+        >
+          <span id="theme-icon" aria-hidden="true"></span>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn mobile-menu-btn"
+          id="mobile-menu-open"
+          aria-label="Abrir menu de navegação"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Menu lateral móvel -->
+  <div class="drawer-backdrop" id="mobile-drawer-backdrop" hidden></div>
+  <aside
+    class="mobile-drawer"
+    id="mobile-drawer"
+    aria-label="Menu móvel"
+    aria-hidden="true"
+  >
+    <div class="drawer-header">
+      <div class="brand">
+        <img
+          src="assets/images/logo-emblem.png"
+          alt=""
+          class="brand-logo"
+          width="34"
+          height="34"
+        />
+        <div class="brand-text">
+          <span class="brand-title">Experiências de Física</span>
+          <span class="brand-subtitle">Professor Mateus</span>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="icon-btn"
+        id="mobile-menu-close"
+        aria-label="Fechar menu"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <p class="drawer-label">Áreas da Física</p>
+      <ul class="drawer-links" id="mobile-area-links">
+        <li><a href="#catalogo" data-area-nav="all">Todos os experimentos (86)</a></li>
+        <li><a href="#catalogo" data-area-nav="mecanica">Mecânica (38)</a></li>
+        <li><a href="#catalogo" data-area-nav="optica">Óptica (13)</a></li>
+        <li><a href="#catalogo" data-area-nav="eletricidade">Eletricidade (8)</a></li>
+        <li><a href="#catalogo" data-area-nav="magnetismo">Magnetismo (7)</a></li>
+        <li><a href="#catalogo" data-area-nav="eletromagnetismo">Eletromagnetismo (6)</a></li>
+        <li><a href="#catalogo" data-area-nav="termodinamica">Termodinâmica (14)</a></li>
+      </ul>
+
+      <p class="drawer-label">Guias de Apoio</p>
+      <ul class="drawer-links">
+        <li><a href="#seguranca">Orientações de Segurança</a></li>
+        <li><a href="#sobre">Sobre o Projeto</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main id="topo">
+    <!-- Hero Banner -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="hero-media" aria-hidden="true">
+        <img
+          src="assets/images/hero-physics.webp"
+          alt=""
+          class="hero-bg-img"
+          width="1344"
+          height="756"
+        />
+        <div class="hero-scrim"></div>
+      </div>
+
+      <div class="container hero-content">
+        <div class="hero-copy">
+          <p class="hero-eyebrow">Experiências e Descobertas com Professor Mateus</p>
+          <h1 id="hero-heading" class="hero-title">Explore o Universo da Física na Prática</h1>
+          <p class="hero-lead">
+            Roteiros experimentais completos para estudantes e professores transformarem
+            objetos simples do dia a dia em descobertas científicas reais.
+          </p>
+
+          <form class="hero-search-form" id="hero-search-form" role="search">
+            <label for="hero-search-input" class="sr-only">
+              Buscar experimento por nome, conceito ou material
+            </label>
+            <div class="search-input-wrap hero-search-wrap">
+              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <input
+                type="search"
+                id="hero-search-input"
+                placeholder="Busque por tema ou material (ex.: bexiga, ímã)..."
+                autocomplete="off"
+              />
+              <button type="submit" class="btn btn-primary">Buscar</button>
+            </div>
+          </form>
+
+          <div class="hero-suggestions" aria-label="Sugestões rápidas de busca">
+            <span class="suggestions-label">Sugestões:</span>
+            <button type="button" class="suggestion-chip" data-suggest="garrafa">garrafa pet</button>
+            <button type="button" class="suggestion-chip" data-suggest="ímã">ímã</button>
+            <button type="button" class="suggestion-chip" data-suggest="bexiga">bexiga</button>
+            <button type="button" class="suggestion-chip" data-suggest="espelho">espelho</button>
+            <button type="button" class="suggestion-chip" data-suggest="vela">vela</button>
+            <button type="button" class="suggestion-chip" data-suggest="pilha">pilha</button>
+          </div>
+
+          <dl class="hero-stats" aria-label="Resumo do acervo">
+            <div class="stat-item">
+              <dt>Experimentos</dt>
+              <dd id="stat-total">86 roteiros</dd>
+            </div>
+            <div class="stat-item">
+              <dt>Grandes áreas</dt>
+              <dd>6 módulos</dd>
+            </div>
+            <div class="stat-item">
+              <dt>Acesso</dt>
+              <dd>100% gratuito</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- Áreas da Física -->
+    <section class="section areas-section" id="areas" aria-labelledby="areas-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-eyebrow">Atividades Experimentais</p>
+            <h2 id="areas-heading" class="section-title">Escolha uma Área da Física</h2>
+          </div>
+          <p class="section-desc">
+            Cada módulo reúne atividades testadas com materiais acessíveis, roteiro passo a passo
+            e arquivo PDF ilustrado para imprimir ou projetar em sala.
+          </p>
+        </div>
+
+        <div class="areas-grid" id="areas-grid" aria-live="polite">
+          <!-- Renderizado dinamicamente via js/app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Catálogo Interativo de Experimentos -->
+    <section class="section catalog-section" id="catalogo" aria-labelledby="catalog-heading">
+      <div class="container">
+        <div class="section-head catalog-head">
+          <div>
+            <p class="section-eyebrow">Acervo Completo</p>
+            <h2 id="catalog-heading" class="section-title">Catálogo de Experimentos</h2>
+          </div>
+          <p class="catalog-counter" id="catalog-counter" aria-live="polite">
+            Carregando experimentos...
+          </p>
+        </div>
+
+        <!-- Barra de filtros e busca -->
+        <div class="catalog-controls">
+          <div class="area-tabs-scroll" role="tablist" aria-label="Filtrar por área da Física" id="area-tabs">
+            <!-- Abas renderizadas via js/app.js -->
+          </div>
+
+          <div class="filter-toolbar">
+            <div class="search-input-wrap catalog-search-wrap">
+              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <label for="catalog-search-input" class="sr-only">Filtrar experimentos</label>
+              <input
+                type="search"
+                id="catalog-search-input"
+                placeholder="Filtrar por título, código (M13), objetivo ou material..."
+                autocomplete="off"
+              />
+              <button
+                type="button"
+                class="clear-input-btn"
+                id="clear-search-btn"
+                aria-label="Limpar busca"
+                hidden
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M18 6 6 18"></path>
+                  <path d="m6 6 12 12"></path>
+                </svg>
+              </button>
+            </div>
+
+            <div class="toolbar-right">
+              <label class="toggle-chip" for="safe-heat-toggle">
+                <input type="checkbox" id="safe-heat-toggle" />
+                <span>Sem fogo/calor</span>
+              </label>
+
+              <div class="select-wrap">
+                <label for="sort-select" class="sr-only">Ordenar experimentos</label>
+                <select id="sort-select">
+                  <option value="course">Ordem do curso</option>
+                  <option value="alpha">Ordem alfabética (A–Z)</option>
+                </select>
+              </div>
+
+              <button type="button" class="btn btn-ghost" id="reset-filters-btn" hidden>
+                Limpar filtros
+              </button>
+            </div>
+          </div>
+
+          <div class="subtopic-row" id="subtopic-row" hidden>
+            <span class="subtopic-label">Subtemas:</span>
+            <div class="subtopic-chips" id="subtopic-chips" role="group" aria-label="Filtrar por subtema"></div>
+          </div>
+        </div>
+
+        <!-- Grade de experimentos -->
+        <div class="experiments-grid" id="experiments-grid">
+          <!-- Cards renderizados via js/app.js -->
+        </div>
+
+        <!-- Estado vazio -->
+        <div class="empty-state" id="empty-state" hidden>
+          <div class="empty-state-icon" aria-hidden="true">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+              <path d="M8 11h6"></path>
+            </svg>
+          </div>
+          <h3>Nenhum experimento encontrado</h3>
+          <p>
+            Tente buscar por outro termo ou material (como <em>água</em>, <em>bexiga</em>,
+            <em>ímã</em> ou <em>espelho</em>) ou limpe os filtros ativos.
+          </p>
+          <button type="button" class="btn btn-primary" id="empty-reset-btn">
+            Mostrar todos os 86 experimentos
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Orientações de Segurança -->
+    <section class="section safety-section" id="seguranca" aria-labelledby="safety-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-eyebrow">Boas Práticas em Laboratório e Sala</p>
+            <h2 id="safety-heading" class="section-title">Orientações de Segurança</h2>
+          </div>
+          <p class="section-desc">
+            Experimentos com materiais simples são seguros quando realizados com atenção e
+            acompanhamento adequado à faixa etária.
+          </p>
+        </div>
+
+        <div class="safety-grid">
+          <article class="safety-card">
+            <div class="safety-icon safety-icon-heat" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+              </svg>
+            </div>
+            <h3>Fogo, velas e água quente</h3>
+            <p>
+              Atividades com chama, fósforos, lamparinas ou líquidos aquecidos devem ser feitas
+              sobre superfície estável, longe de papel e com supervisão de um adulto ou professor.
+            </p>
+          </article>
+
+          <article class="safety-card">
+            <div class="safety-icon safety-icon-sharp" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+                <path d="M12 9v4"></path>
+                <path d="M12 17h.01"></path>
+              </svg>
+            </div>
+            <h3>Objetos cortantes e vidro</h3>
+            <p>
+              Estiletes, tesouras, latinhas cortadas, agulhas e peças de vidro exigem manuseio
+              cuidadoso. Dobre bordas metálicas cortadas conforme indicado nos roteiros.
+            </p>
+          </article>
+
+          <article class="safety-card">
+            <div class="safety-icon safety-icon-electric" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <h3>Somente pilhas de baixa tensão</h3>
+            <p>
+              Todos os roteiros de Eletricidade e Eletromagnetismo utilizam apenas pilhas comuns
+              (1,5 V a 9 V). <strong>Nunca</strong> conecte fios ou montagens em tomadas elétricas.
+            </p>
+          </article>
+
+          <article class="safety-card">
+            <div class="safety-icon safety-icon-prep" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 11l3 3L22 4"></path>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+              </svg>
+            </div>
+            <h3>Teste prévio e organização</h3>
+            <p>
+              Leia o roteiro inteiro antes da aula, confira a lista de materiais no checklist de cada
+              experimento e mantenha água e pano de limpeza por perto quando necessário.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sobre o Projeto -->
+    <section class="section about-section" id="sobre" aria-labelledby="about-heading">
+      <div class="container about-grid">
+        <div class="about-brand-card">
+          <img
+            src="assets/images/logo-emblem.png"
+            alt="Brasão do projeto Experiências de Física — Professor Mateus"
+            class="about-emblem"
+            width="136"
+            height="136"
+          />
+          <div>
+            <p class="about-kicker">Projeto Educacional</p>
+            <h2 id="about-heading" class="about-title">Sobre o Projeto &amp; Professor Mateus</h2>
+          </div>
+        </div>
+
+        <div class="about-copy">
+          <p>
+            O acervo <strong>Experiências de Física — Professor Mateus</strong> nasceu com a missão
+            de aproximar alunos e professores da Física experimental sem depender de laboratórios
+            caros: garrafas PET, bexigas, pilhas, espelhos pequenos, latinhas e ímãs viram
+            instrumentos para investigar leis fundamentais da natureza.
+          </p>
+          <p>
+            Os 86 roteiros têm origem no trabalho do <strong>G.E.F. — Grupo de Experimentação em
+            Física da UNESP</strong>, organizados aqui com busca por material, divisão por
+            subtemas, checklists interativos de preparação e acesso direto aos PDFs originais com
+            esquemas ilustrativos.
+          </p>
+          <div class="about-actions">
+            <a href="#catalogo" class="btn btn-primary">Explorar todos os experimentos</a>
+            <a
+              href="https://www2.fc.unesp.br/experimentosdefisica/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-outline"
+            >
+              Conhecer o G.E.F. (UNESP)
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img
+          src="assets/images/logo-emblem.png"
+          alt=""
+          class="brand-logo"
+          width="36"
+          height="36"
+        />
+        <div>
+          <p class="footer-title">Experiências de Física — Professor Mateus</p>
+          <p class="footer-sub">86 atividades experimentais gratuitas para Ensino Fundamental e Médio.</p>
+        </div>
+      </div>
+
+      <nav class="footer-nav" aria-label="Links do rodapé">
+        <a href="#catalogo" data-area-nav="mecanica">Mecânica</a>
+        <a href="#catalogo" data-area-nav="optica">Óptica</a>
+        <a href="#catalogo" data-area-nav="eletricidade">Eletricidade</a>
+        <a href="#catalogo" data-area-nav="magnetismo">Magnetismo</a>
+        <a href="#catalogo" data-area-nav="eletromagnetismo">Eletromagnetismo</a>
+        <a href="#catalogo" data-area-nav="termodinamica">Termodinâmica</a>
+        <a href="#seguranca">Segurança</a>
+      </nav>
+
+      <div class="footer-credits">
+        <p>
+          Todos os créditos originais ao
+          <a
+            href="https://www2.fc.unesp.br/experimentosdefisica/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            G.E.F. — Grupo de Experimentação em Física (UNESP)
+          </a>.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal de Detalhes do Experimento -->
+  <div class="modal-backdrop" id="exp-modal-backdrop" hidden>
+    <div
+      class="modal-dialog"
+      id="exp-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      tabindex="-1"
+    >
+      <div class="modal-header">
+        <div class="modal-header-meta">
+          <div class="modal-breadcrumb">
+            <span class="modal-code" id="modal-code">M13</span>
+            <span id="modal-area">Mecânica</span>
+            <span aria-hidden="true">›</span>
+            <span id="modal-subtopic">Leis de Newton e Movimento</span>
+          </div>
+          <h2 id="modal-title" class="modal-title">Balão Foguete</h2>
+        </div>
+
+        <div class="modal-header-actions">
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            id="modal-copy-link-btn"
+            aria-label="Copiar link direto deste experimento"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            <span id="copy-link-label">Copiar link</span>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn modal-close-btn"
+            id="modal-close-btn"
+            aria-label="Fechar roteiro"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Abas do Modal -->
+      <div class="modal-tabs" role="tablist" aria-label="Visualização do experimento">
+        <button
+          type="button"
+          class="modal-tab is-active"
+          id="tab-btn-guide"
+          role="tab"
+          aria-selected="true"
+          aria-controls="tab-panel-guide"
+        >
+          Roteiro Completo
+        </button>
+        <button
+          type="button"
+          class="modal-tab"
+          id="tab-btn-pdf"
+          role="tab"
+          aria-selected="false"
+          aria-controls="tab-panel-pdf"
+        >
+          PDF Original (com figuras)
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Aba 1: Roteiro Completo -->
+        <div
+          class="modal-panel"
+          id="tab-panel-guide"
+          role="tabpanel"
+          aria-labelledby="tab-btn-guide"
+        >
+          <div id="modal-safety-banner" class="modal-safety-banner" hidden></div>
+
+          <section class="guide-objective">
+            <h3>Objetivo</h3>
+            <p id="modal-objective"></p>
+          </section>
+
+          <section class="guide-section">
+            <div class="guide-section-head">
+              <h3>Materiais Necessários</h3>
+              <button
+                type="button"
+                class="btn-link"
+                id="clear-checklist-btn"
+                hidden
+              >
+                Desmarcar tudo
+              </button>
+            </div>
+            <ul class="materials-checklist" id="modal-materials"></ul>
+          </section>
+
+          <section class="guide-section" id="modal-idea-section">
+            <h3>Ideia do Experimento</h3>
+            <div class="prose-block" id="modal-idea"></div>
+          </section>
+
+          <section class="guide-section" id="modal-steps-section">
+            <h3>Montagem Passo a Passo</h3>
+            <ol class="steps-list" id="modal-steps"></ol>
+            <p class="steps-fallback-note" id="modal-steps-fallback" hidden>
+              Este roteiro descreve a montagem diretamente na seção <strong>Ideia do Experimento</strong>
+              e no esquema ilustrado da aba <strong>PDF Original (com figuras)</strong>.
+            </p>
+          </section>
+
+          <section class="guide-section" id="modal-comments-section" hidden>
+            <h3>Dicas e Comentários</h3>
+            <ul class="comments-list" id="modal-comments"></ul>
+          </section>
+
+          <details class="guide-accordion" id="modal-annex-accordion" hidden>
+            <summary id="modal-annex-summary">Anexo de Montagem Auxiliar</summary>
+            <div class="accordion-body" id="modal-annex-body"></div>
+          </details>
+
+          <details class="guide-accordion" id="modal-context-accordion">
+            <summary>Explicação Física (Contexto Teórico)</summary>
+            <div class="accordion-body prose-block" id="modal-context"></div>
+          </details>
+        </div>
+
+        <!-- Aba 2: PDF Original (iframe sob demanda) -->
+        <div
+          class="modal-panel modal-panel-pdf"
+          id="tab-panel-pdf"
+          role="tabpanel"
+          aria-labelledby="tab-btn-pdf"
+          hidden
+        >
+          <div class="pdf-toolbar">
+            <p>
+              Visualização direta do arquivo PDF no Google Drive com todas as ilustrações e
+              esquemas originais de montagem.
+            </p>
+            <a
+              id="pdf-inline-fallback"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-outline btn-sm"
+            >
+              Abrir em nova aba
+            </a>
+          </div>
+          <div class="pdf-frame-wrap">
+            <div class="pdf-loading" id="pdf-loading">Carregando visualização do PDF...</div>
+            <iframe
+              id="pdf-iframe"
+              title="Visualização do roteiro original em PDF"
+              loading="lazy"
+            ></iframe>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <a
+          id="modal-drive-link"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-outline"
+        >
+          Abrir no Google Drive
+        </a>
+        <a
+          id="modal-download-link"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-outline"
+        >
+          Baixar PDF
+        </a>
+        <button type="button" class="btn btn-primary" id="modal-print-btn">
+          Imprimir roteiro
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast discreto de feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data/experiments.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
